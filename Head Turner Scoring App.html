@@ -1,0 +1,252 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Head Turner scoring</title>
+<meta name="claude:search" content="Judges' scoring app for the Head Turner of the Night award at the Ninja Van Philippines Year-End Party 2026. Judges rate six nominees on creativity, theme connection and presentation; organizers see the ranked tabulation.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,800&family=Figtree:wght@400;500;700&display=swap">
+<style>
+/* layout: single runway column, nominee cards with tap-to-score rows */
+:root{--bg:#f7f4f5;--card:#fff;--ink:#1d1216;--mute:#6d5d63;--line:#e2d8db;--red:#b3122f;--on:#fff;--gold:#8a6414}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#140d10;--card:#1f1519;--ink:#f6eef0;--mute:#b6a4aa;--line:#3a2a30;--red:#e8415c;--on:#1a0a0e;--gold:#e0b453;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#140d10;--card:#1f1519;--ink:#f6eef0;--mute:#b6a4aa;--line:#3a2a30;--red:#e8415c;--on:#1a0a0e;--gold:#e0b453;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
+*{box-sizing:border-box}
+main{max-width:640px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:800 34px/1.05 "Bodoni Moda",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+h2{font:600 22px "Bodoni Moda",Georgia,serif;margin:28px 0 10px}
+.sub{color:var(--mute);margin:0 0 16px}
+nav{display:flex;gap:8px;margin-bottom:16px}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.pri,button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--on);font-weight:700}
+button:disabled{cursor:default;opacity:.55}
+button[aria-pressed="true"]:disabled{opacity:1}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+label{display:block;font-weight:700;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.head strong{font-size:17px;min-width:0;overflow-wrap:anywhere}
+.tot{font:800 24px "Bodoni Moda",Georgia,serif;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.crit{margin-top:12px}
+.crit p{margin:0 0 6px;font-weight:500}
+.crit small,.note{color:var(--mute);font-size:13px}
+.nums{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.nums button{padding:9px 0;min-width:0;font-variant-numeric:tabular-nums}
+@media (max-width:480px){.nums{grid-template-columns:repeat(5,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rank{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center}
+.pos{font:800 22px "Bodoni Moda",Georgia,serif;color:var(--mute)}
+.first{border-color:var(--gold);border-width:2px}.first .pos{color:var(--gold)}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:110px}
+th{font-weight:700;color:var(--mute);font-size:12px}
+tfoot td{font-weight:800;border-bottom:0;color:var(--gold)}
+</style>
+<main>
+<h1>Head Turner of the Night</h1>
+<p class="sub">Ninja Van Philippines Year-End Party 2026 and 10th Anniversary</p>
+<nav id="nav" hidden><button id="tJ" aria-pressed="true">Score</button><button id="tR" aria-pressed="false">Results</button></nav>
+<section id="judge">
+  <label for="jname">Judge name</label><input id="jname" maxlength="60" placeholder="Your full name" autocomplete="name">
+  <p class="note">Tap 1 (lowest) to 10 (highest) for each criterion. Scores save as you tap.</p>
+  <div id="cards"></div>
+  <p id="status" role="status" class="note">Connecting…</p>
+  <div class="row"><button id="submit" class="pri">Submit scores</button><span id="hint" class="note"></span></div>
+</section>
+<section id="results" hidden>
+  <div id="board"></div>
+  <h2>Tally board</h2><p class="note">Every judge's scores for each nominee. Averages count only judges who finished that nominee.</p><div id="tally"></div>
+  <h2>Judges</h2><div id="judges"></div>
+  <div class="row"><button id="csv" hidden>Download CSV</button></div>
+  <p id="impmsg" class="note" role="status"></p>
+  <h2>Nominee names</h2><div id="names" class="card"></div>
+</section>
+</main>
+<script>
+(function(){
+const IDS=['m1','m2','m3','f1','f2','f3'];
+const CRIT=[['Creativity and originality',30,'Uniqueness and creative expression in outfit and styling.'],
+['Theme connection',15,'How well the outfit reflects and embodies the event theme.'],
+['Presentation and impact',25,'Appearance, coordination, fit, confidence, stage presence, lasting impression.']];
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let mine=load('ht-mine',{name:'',s:{},done:false,at:0});
+let names={m1:'Male Nominee 1',m2:'Male Nominee 2',m3:'Male Nominee 3',f1:'Female Nominee 1',f2:'Female Nominee 2',f3:'Female Nominee 3'};
+let sheets=load('ht-sheets',{}),db=null,myRef=null,admin=false,dl=null,sync='local',timer,saving=false,again=false,ready=false;
+
+const complete=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isInteger(n)&&n>=1&&n<=10);
+const total=v=>v.reduce((a,n,i)=>a+n/10*CRIT[i][1],0)/70*100;
+const count=()=>IDS.filter(i=>complete(mine.s[i])).length;
+const encode=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
+const decode=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0))));
+
+function renderCards(){
+  const box=$('cards');box.textContent='';
+  IDS.forEach(id=>{
+    if(id==='m1')box.append(el('h2',null,'Male nominees'));
+    if(id==='f1')box.append(el('h2',null,'Female nominees'));
+    const card=el('div','card'),head=el('div','head'),v=mine.s[id]||[];
+    head.append(el('strong',null,names[id]),el('span','tot',complete(v)?total(v).toFixed(1):'–'));
+    card.append(head);
+    CRIT.forEach((c,i)=>{
+      const w=el('div','crit'),p=el('p',null,c[0]+' ('+c[1]+'%)'),g=el('div','nums');
+      w.append(p,el('small',null,c[2]),g);
+      for(let n=1;n<=10;n++){
+        const b=el('button',null,n);b.id=id+'-'+i+'-'+n;b.disabled=mine.done;
+        b.setAttribute('aria-pressed',v[i]===n);b.setAttribute('aria-label',names[id]+', '+c[0]+', '+n);
+        b.onclick=()=>{const a=(mine.s[id]||[null,null,null]).slice();a[i]=n;mine.s[id]=a;changed();$(b.id).focus({preventScroll:true})};
+        g.append(b);
+      }
+      card.append(w);
+    });
+    box.append(card);
+  });
+  renderStatus();
+}
+function renderStatus(){
+  const n=count();
+  const where={local:'Sign in to Claude with access to this page to submit your scores.',idle:'',saving:'Saving…',saved:'Saved.',fail:'Could not save. Check your connection and tap the button again.'}[sync];
+  $('status').textContent=(mine.done?'Submitted. ':'')+n+' of 6 nominees scored. '+(ready?where:'Connecting…');
+  $('submit').textContent=mine.done?'Edit my scores':'Submit scores';
+  $('submit').disabled=!mine.done&&(n<6||!mine.name.trim()||!myRef);
+  $('hint').textContent=mine.done||!ready?'':!mine.name.trim()?'Enter your name to submit.':n<6?'Score all 6 nominees to submit.':'';
+}
+function changed(){
+  mine.at=Date.now();keep('ht-mine',mine);renderCards();
+  clearTimeout(timer);timer=setTimeout(save,700);
+}
+async function save(){
+  if(!myRef){if(admin)renderResults();return}
+  if(saving){again=true;return}
+  saving=true;sync='saving';renderStatus();
+  try{await myRef.set({name:mine.name.trim(),s:mine.s,done:mine.done,at:mine.at});sync='saved'}catch(e){sync='fail'}
+  saving=false;renderStatus();
+  if(again){again=false;save()}
+}
+$('jname').value=mine.name;
+$('jname').oninput=e=>{mine.name=e.target.value;mine.at=Date.now();keep('ht-mine',mine);renderStatus();clearTimeout(timer);timer=setTimeout(save,900)};
+$('submit').onclick=()=>{mine.done=!mine.done;changed();clearTimeout(timer);save()};
+
+function allSheets(){
+  const o={...sheets};
+  if(!db&&mine.name.trim()&&count())o.self={name:mine.name.trim(),s:mine.s,done:mine.done};
+  return o;
+}
+function stats(){
+  const list=Object.values(allSheets());
+  return IDS.map(id=>{
+    const v=list.map(j=>j.s&&j.s[id]).filter(complete);
+    const avg=f=>v.length?v.reduce((a,x)=>a+f(x),0)/v.length:null;
+    return{id,n:v.length,of:list.length,score:avg(total),c:[0,1,2].map(i=>avg(x=>x[i]))};
+  });
+}
+function renderResults(){
+  const st=stats(),board=$('board');board.textContent='';
+  [['Male','m'],['Female','f']].forEach(([label,p])=>{
+    board.append(el('h2',null,label+' ranking'));
+    const rows=st.filter(r=>r.id[0]===p).sort((a,b)=>(b.score??-1)-(a.score??-1));
+    const key=r=>r.score==null?null:r.score.toFixed(2);
+    rows.forEach(r=>{
+      const pos=r.score==null?null:1+rows.filter(o=>o.score!=null&&+key(o)>+key(r)).length;
+      const tie=pos&&rows.filter(o=>key(o)===key(r)).length>1;
+      const card=el('div','card rank'+(pos===1?' first':'')),mid=el('div');
+      mid.style.minWidth='0';
+      mid.append(el('strong',null,names[r.id]+(tie?' (tie)':'')),el('div','note',r.score==null?'No scores yet':
+        'Creativity '+r.c[0].toFixed(1)+', Theme '+r.c[1].toFixed(1)+', Presentation '+r.c[2].toFixed(1)+' · '+r.n+' of '+r.of+' judges'));
+      card.append(el('span','pos',pos??'–'),mid,el('span','tot',r.score==null?'':r.score.toFixed(2)));
+      board.append(card);
+    });
+  });
+  const tl=$('tally');tl.textContent='';
+  const js=Object.values(allSheets());
+  if(!js.length)tl.append(el('p','note','Tally appears when the first judge scores.'));
+  IDS.forEach(id=>{
+    const card=el('div','card'),r=st.find(x=>x.id===id),head=el('div','head');
+    head.append(el('strong',null,names[id]),el('span','tot',r.score==null?'–':r.score.toFixed(2)));card.append(head);
+    const t=el('table'),th=el('thead'),hr=el('tr');
+    ['Judge','Creativity /10','Theme /10','Presentation /10','Score /100'].forEach(h=>hr.append(el('th',null,h)));th.append(hr);t.append(th);
+    const tb=el('tbody');
+    js.forEach(j=>{const v=j.s&&j.s[id],ok=complete(v),tr=el('tr');
+      tr.append(el('td',null,j.name||'Unnamed judge'));
+      [0,1,2].forEach(i=>tr.append(el('td',null,ok?v[i]:'–')));
+      tr.append(el('td',null,ok?total(v).toFixed(2):'–'));tb.append(tr)});
+    t.append(tb);
+    const tf=el('tfoot'),fr=el('tr');fr.append(el('td',null,'Average ('+r.n+' of '+r.of+')'));
+    [0,1,2].forEach(i=>fr.append(el('td',null,r.c[i]==null?'–':r.c[i].toFixed(1))));
+    fr.append(el('td',null,r.score==null?'–':r.score.toFixed(2)));tf.append(fr);t.append(tf);
+    const w=el('div','tw');w.append(t);card.append(w);if(js.length)tl.append(card);
+  });
+  const box=$('judges');box.textContent='';
+  const entries=Object.entries(allSheets());
+  if(!entries.length)box.append(el('p','note','No judge has scored yet. Sheets appear here as judges tap.'));
+  entries.forEach(([key,j])=>{
+    const c=el('div','card head'),done=IDS.filter(i=>complete(j.s&&j.s[i])).length;
+    const left=el('div');left.append(el('strong',null,j.name||'Unnamed judge'),el('div','note',(j.done?'Submitted':'In progress')+', '+done+' of 6'));
+    c.append(left);
+    if(key!=='self'){
+      const b=el('button',null,'Remove');
+      b.onclick=async()=>{if(b.textContent==='Remove'){b.textContent='Tap again to remove';return}
+        try{if(db)await db.doc('scores/'+key).delete();else{delete sheets[key];keep('ht-sheets',sheets);renderResults()}}catch(e){b.textContent='Could not remove'}};
+      c.append(b);
+    }
+    box.append(c);
+  });
+}
+function renderNames(){
+  const box=$('names');if(box.contains(document.activeElement))return;box.textContent='';
+  IDS.forEach(id=>{
+    const i=el('input');i.id='n-'+id;i.value=names[id];i.maxLength=60;
+    const l=el('label',null,(id[0]==='m'?'Male ':'Female ')+id[1]);l.htmlFor=i.id;
+    i.onchange=async()=>{names[id]=i.value.trim()||names[id];keep('ht-names',names);renderCards();renderResults();
+      if(db){try{await db.doc('config/nominees').set({names:{...names}})}catch(e){$('impmsg').textContent='Names could not be saved.'}}};
+    box.append(l,i);
+  });
+}
+$('csv').onclick=()=>{
+  const q=x=>{let s=String(x);if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['Judge','Nominee','Creativity (30%)','Theme (15%)','Presentation (25%)','Score out of 100']];
+  Object.values(allSheets()).forEach(j=>IDS.forEach(i=>{const v=j.s&&j.s[i];if(complete(v))rows.push([j.name,names[i],...v,total(v).toFixed(2)])}));
+  rows.push([],['Nominee','Average out of 100','Judges counted']);
+  stats().forEach(r=>rows.push([names[r.id],r.score==null?'':r.score.toFixed(2),r.n]));
+  dl.save({filename:'head-turner-results.csv',data:rows.map(r=>r.map(q).join(',')).join('\n')}).catch(()=>{});
+};
+function tab(r){$('judge').hidden=r;$('results').hidden=!r;$('tJ').setAttribute('aria-pressed',!r);$('tR').setAttribute('aria-pressed',r);if(r){renderResults();renderNames()}}
+$('tJ').onclick=()=>tab(false);$('tR').onclick=()=>tab(true);
+
+Object.assign(names,load('ht-names',{}));
+renderCards();
+
+(async()=>{
+  let user=null,uid=null;
+  try{
+    if(window.claude){
+      db=await claude.use('db');user=await claude.use('user');
+      claude.use('downloads').then(d=>{if(d){dl=d;$('csv').hidden=false}});
+      if(user){uid=await user.id();admin=await user.canEdit()}
+    }
+  }catch(e){}
+  if(db&&!uid){db.doc('config/nominees').onSnapshot(s=>{if(s.exists){Object.assign(names,s.data().names);renderCards()}},()=>{})}
+  if(!db||!uid)db=null;
+  ready=true;
+  $('nav').hidden=!admin;
+  if(db){
+    db.doc('config/nominees').onSnapshot(s=>{if(s.exists){Object.assign(names,s.data().names);renderCards();if(!$('results').hidden){renderResults();renderNames()}}},()=>{});
+    myRef=db.doc('scores/'+uid);
+    try{
+      const s=await myRef.get();
+      if(s.exists&&(s.data().at||0)>mine.at){mine=JSON.parse(JSON.stringify(s.data()));mine.s=mine.s||{};keep('ht-mine',mine);$('jname').value=mine.name;sync='saved'}
+      else if(mine.at)save();else sync='idle';
+    }catch(e){sync='fail'}
+    if(admin)db.collection('scores').onSnapshot(q=>{sheets={};q.docs.forEach(d=>sheets[d.id]=d.data());if(!$('results').hidden)renderResults()},
+      ()=>{$('impmsg').textContent='Live results could not be loaded. Reload the page.'});
+  }
+  renderCards();
+})();
+})();
+</script>
+
+</body></html>
